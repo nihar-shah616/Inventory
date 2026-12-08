@@ -1,0 +1,87 @@
+/* features.css - styles only for the Designs and Customers screens (billing will add its own file).
+ * Reuses panel, field, button, chips, stock-tools, history-row and empty from styles.css. */
+
+/* Design and customer rows are buttons: keep the whole row a big touch target. */
+.design-row, .customer-row { width: 100%; min-height: 56px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.design-row:last-child, .customer-row:last-child { border-bottom: 0; }
+
+.design-thumb { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; overflow: hidden; background: var(--accent-tint); color: var(--accent-ink); }
+.history-row > .design-thumb, .history-row > .swatch { width: 46px; height: 46px; }
+.history-row > .design-thumb + .history-main, .history-row > .swatch + .history-main { flex: 1; }
+.pay-item { border-bottom: 1px solid var(--line); }
+.pay-item > .history-row { border-bottom: 0; width: 100%; text-align: left; }
+.pay-detail { display: grid; gap: 10px; margin: 0 0 12px; padding: 12px; border-radius: 14px; background: var(--accent-tint); }
+.pay-detail-title { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.pay-detail-bills, .pay-detail-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pay-detail p { margin: 0; }
+.design-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.design-thumb .icon { width: 20px; height: 20px; }
+.design-edit { flex: none; color: var(--accent-ink); font-size: .85rem; font-weight: 700; }
+
+.customer-balance { flex: none; padding: 5px 9px; border-radius: 8px; font-size: .78rem; font-weight: 700; background: var(--inset); color: var(--muted); text-align: end; }
+.customer-balance.owed { background: var(--accent-tint); color: var(--accent-ink); }
+.customer-balance.clear { color: var(--muted); }
+
+/* Forms inside the shared dialog */
+.design-form, .customer-form { display: grid; gap: 13px; width: 100%; min-width: 0; }
+.design-form .field, .customer-form .field { display: grid; gap: 6px; }
+.design-form .field > small, .customer-form .field > small { line-height: 1.35; }
+
+/* Photo picker */
+.photo-box { display: grid; gap: 12px; min-width: 0; }
+.photo-preview { flex: none; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: var(--inset); color: var(--muted); }
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-preview .icon { width: 26px; height: 26px; }
+.photo-pick { cursor: pointer; }
+.photo-pick .icon { width: 18px; height: 18px; }
+
+/* Search field inside the Designs / Customers panels: full width on small phones */
+.design-list, .customer-list { min-width: 0; }
+/* Tools bar with no extra rows (Parties): same space above the line as below the search field. */
+.stock-tools.tools-even { padding: 14px; }
+
+/* ----- customer address ----- */
+.customer-form textarea, .bill-form textarea { width: 100%; min-width: 0; min-height: 70px; background: var(--surface); border: 1px solid var(--control-line); border-radius: 9px; padding: 9px 12px; font: inherit; color: inherit; resize: vertical; }
+.customer-addr { overflow-wrap: anywhere; }
+
+/* ----- design photo: idle / camera / review (js/designs.js, js/photo.js) ----- */
+.photo-idle { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.photo-idle .photo-preview { flex: none; width: 96px; height: 96px; }
+.photo-idle .photo-actions { flex: 1 1 0; min-width: 0; }
+/* Narrow phones: the picture goes on top, the buttons stack below it (no sideways squeeze). */
+@media (max-width: 420px) {
+  .photo-idle { flex-direction: column; align-items: stretch; }
+  .photo-idle .photo-preview { width: 100%; height: 132px; }
+}
+.photo-actions .button, .photo-actions .text-button { max-width: 100%; white-space: normal; text-align: center; }
+.photo-actions { display: grid; gap: 8px; align-items: stretch; }
+.photo-actions .button, .photo-actions .text-button { min-height: 44px; justify-content: center; }
+.photo-cam { display: grid; gap: 10px; }
+.photo-tip { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.photo-stage { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #000; }
+.photo-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The guide: a centred square the shirt should fill (matches the 80% fill in photo.js). */
+.photo-frame { position: absolute; left: 10%; top: 50%; width: 80%; aspect-ratio: 1; transform: translateY(-50%); border: 2px dashed rgba(255, 255, 255, .9); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .28); pointer-events: none; }
+.photo-review { display: grid; gap: 12px; }
+.photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.photo-side { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.photo-side figcaption { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.photo-side canvas, .photo-side img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; background: #fff; border: 1px solid var(--line); object-fit: contain; }
+.photo-tweak input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.photo-note { margin: 0; font-size: .875rem; color: var(--muted); }
+.photo-note.warn { color: var(--danger, #b42318); }
+
+/* ----- filter chips (Bills, Reports, Stock): wrap onto more lines instead of a sideways swipe on phones ----- */
+@media (max-width: 420px) {
+  .filter-row { flex-wrap: wrap; overflow-x: visible; margin-inline: 0; padding: 0 0 4px; }
+}
+
+/* ----- designs by colour (js/designs.js) and bill colour chips (js/view-bill.js) ----- */
+.design-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--inset); font-size: .875rem; line-height: 1.4; }
+/* Entries with no colour yet: amber tonal text (never "1 colour" for them). */
+.design-status { color: var(--amber-ink); font-weight: 650; }
+.group-name .design-status { display: inline; color: var(--amber-ink); font-weight: 650; }
+/* The colour list in the editor can be long (every colour, Checks included): scroll inside the field. */
+.design-form .suggestions { max-height: min(40vh, 220px); overflow-y: auto; }
+.colour-chip { display: inline-flex; align-items: center; gap: 8px; }
+.colour-chip img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; background: #fff; flex: none; }

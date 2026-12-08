@@ -1,0 +1,116 @@
+/* motion.css - all animation (owned by the Animation session). Rules: under 300ms, transform/opacity only,
+ * fully off under prefers-reduced-motion (last block). js/motion.js adds the few classes CSS cannot detect. */
+.uxm { --uxm-standard: 240ms; --uxm-quick: 120ms; --uxm-out: cubic-bezier(.16, 1, .3, 1); }
+.uxm-target, .uxm-hit-area { min-inline-size: 44px; min-block-size: 44px; }
+.uxm-hit-area { display: inline-grid; place-items: center; }
+
+/* ---------- keyframes ---------- */
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uxm-secondary { from { opacity: 0; transform: translateY(5px) scale(.7); } to { opacity: 1; transform: none; } }
+/* number / quantity changed: new value rolls in. data-dir (set by motion.js) picks the direction. */
+@keyframes uxm-frequent { from { opacity: .35; transform: translateY(4px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes roll-down { from { opacity: .35; transform: translateY(-4px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes dot-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes pulse { 50% { opacity: .3; } }
+@keyframes editor-in { from { opacity: 0; transform: translateY(-6px) scaleY(.92); } to { opacity: 1; transform: none; } }
+
+.uxm-secondary { animation: uxm-secondary var(--uxm-standard) var(--uxm-out) both; }
+.uxm-frequent { animation: uxm-frequent var(--uxm-quick) ease-out both; }
+[data-dir="down"].uxm-frequent { animation-name: roll-down; }
+.stat dd { transform-origin: left center; }
+
+/* ---------- screens and tabs ---------- */
+.view-enter { animation: enter var(--uxm-standard) var(--uxm-out) both; }
+.shell { animation: fade var(--uxm-standard) ease-out both; }
+.login-card { animation: enter 260ms var(--uxm-out) both; }
+.login-points li { animation: enter 220ms var(--uxm-out) both; }
+.login-points li:nth-child(1) { animation-delay: 40ms; }
+.login-points li:nth-child(2) { animation-delay: 70ms; }
+.login-points li:nth-child(3) { animation-delay: 100ms; }
+.login-mark { animation: uxm-secondary 260ms var(--uxm-out) 60ms both; }
+
+/* Stock list: groups enter one after another when the tab opens (motion.js sets .stagger and --i, then removes them). */
+.stagger .group { animation: enter 220ms var(--uxm-out) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.stagger .stock-meta { animation: fade 200ms ease-out both; }
+
+/* ---------- editor (size quantity) ---------- */
+.editor-enter { animation: editor-in 180ms var(--uxm-out) both; transform-origin: top center; }
+
+/* ---------- press and hover feedback ---------- */
+.nav-item, .button, .cell, .text-button, .icon-button, .suggestion, .chip label, .filter-chip, .restore-item, .sync-chip, .stat-button {
+  transition: background-color var(--uxm-quick) ease, border-color var(--uxm-quick) ease, color var(--uxm-quick) ease, opacity var(--uxm-quick) ease, transform var(--uxm-quick) ease;
+}
+button:active { opacity: .76; }
+.cell:active, .filter-chip:active, .chip input:active + label, .stat-button:active { transform: scale(.95); }
+.button:active, .nav-item:active, .sync-chip:active { transform: scale(.97); }
+
+/* ---------- chips and cells ---------- */
+.chip input:checked + label { animation: pop 180ms var(--uxm-out); }
+.chip input:checked + label .icon { animation: uxm-secondary var(--uxm-quick) var(--uxm-out) both; }
+.cell.pulse { animation: pop 200ms var(--uxm-out); }
+.group-total.pulse { animation: uxm-frequent 160ms ease-out both; }
+
+/* ---------- sync chip ---------- */
+.sync-chip .dot { transition: opacity var(--uxm-quick) ease; }
+.sync-chip[data-state="syncing"] .dot { animation: pulse 1s ease-in-out infinite; }
+.sync-chip[data-state="synced"] .dot { animation: dot-pop 260ms var(--uxm-out); }
+.sync-chip.flip { animation: pop 200ms var(--uxm-out); }
+
+/* ---------- toast and dialog: enter AND exit ---------- */
+/* Browsers that can transition display (Chrome 117+) get fade/slide both ways; others use the plain enter keyframe. */
+@supports (transition-behavior: allow-discrete) {
+  .toast {
+    transition: opacity 180ms ease, transform 180ms var(--uxm-out), display 180ms allow-discrete;
+    opacity: 1; transform: none;
+  }
+  .toast[hidden] { opacity: 0; transform: translateY(8px); }
+  @starting-style { .toast:not([hidden]) { opacity: 0; transform: translateY(8px); } }
+
+  dialog {
+    transition: opacity 180ms ease, transform 180ms var(--uxm-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+    opacity: 0; transform: translateY(10px) scale(.97);
+  }
+  dialog[open] { opacity: 1; transform: none; }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(10px) scale(.97); } }
+  dialog::backdrop { opacity: 0; transition: opacity 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open]::backdrop { opacity: 0; } }
+}
+@supports not (transition-behavior: allow-discrete) {
+  .toast, dialog[open] { animation: enter var(--uxm-standard) var(--uxm-out) both; }
+}
+
+/* ---------- side menu (drawer): transform + opacity only; visibility switches after the slide-out ---------- */
+.drawer { transition: visibility 0s linear 220ms; }
+.drawer.open { transition-delay: 0s; }
+.drawer-backdrop { opacity: 0; transition: opacity 200ms ease; }
+.drawer.open .drawer-backdrop { opacity: 1; }
+.drawer-panel { transform: translateX(-102%); transition: transform 220ms var(--uxm-out); will-change: transform; }
+.drawer.open .drawer-panel { transform: none; }
+[dir="rtl"] .drawer-panel { transform: translateX(102%); }
+[dir="rtl"] .drawer.open .drawer-panel { transform: none; }
+.home-tile:active, .home-make-row:active, .drawer-item:active { transform: scale(.98); }
+
+/* ---------- hover ---------- */
+@media (hover: hover) {
+  .primary:hover { background: var(--accent-hover); }
+  .nav-item:hover, .secondary:hover, .text-button:hover, .cell:hover, .icon-button:hover, .chip input:hover + label { background: var(--accent-tint); }
+  .suggestion:hover { color: var(--on-accent); background: var(--accent); }
+}
+
+/* ---------- reduced motion: everything off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+}
+
+/* ---------- round Home button: fades and rises in when it appears; lifts above sticky Save bars ---------- */
+.home-fab { animation: uxm-secondary var(--uxm-standard) var(--uxm-out) both; transition: translate 200ms var(--uxm-out), background-color var(--uxm-quick) ease; }
+.home-fab:active { scale: .94; }
+
+/* drawer "More" accordion: rows slide open, chevron rotates (reduced motion switches both off below) */
+.drawer-more-body { transition: grid-template-rows 220ms var(--uxm-out); }
+.drawer-more-inner { transition: opacity 180ms ease; opacity: 0; }
+.drawer-more-body.open .drawer-more-inner { opacity: 1; }
+.drawer-more .icon:last-child { transition: transform 200ms var(--uxm-out); }

@@ -1,0 +1,139 @@
+/* home.css - Home dashboard, header menu button and the side menu layout (drawer.js).
+ * Drawer MOTION (slide, fade) lives in motion.css. Uses the tokens in styles.css, so light and dark both work. */
+
+/* header: menu button | brand | sync chip */
+.menu-btn { margin-inline-start: -8px; color: var(--ink); }
+.app-header .brand { flex: 1 1 auto; min-width: 0; }
+.app-header .brand div { min-width: 0; }
+.app-header .brand strong, .app-header .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 389px) { .app-header .brand div { display: none; } }
+
+
+/* ---------- Home ---------- */
+.home { display: grid; gap: 12px; }
+.home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-actions .button { min-height: 52px; font-size: .95rem; }
+.home-month { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.home-month strong { flex: 1; text-align: center; font-size: .95rem; letter-spacing: -.01em; }
+.home-month .icon-button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.home-next .icon { transform: scaleX(-1); }
+.home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.home-tile { display: grid; align-content: start; justify-items: start; gap: 4px; min-height: 108px; padding: 11px; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); contain: content; }
+.home-tile-head { display: flex; align-items: center; gap: 7px; min-width: 0; width: 100%; }
+.home-tile-head .stat-icon { grid-area: auto; margin: 0; flex: none; }
+.home-tile-label { color: var(--muted); font-size: .76rem; font-weight: 650; line-height: 1.2; }
+.home-val { font-size: 1.45rem; line-height: 1.15; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.home-sub { font-size: .74rem; font-weight: 650; color: var(--muted); line-height: 1.25; }
+.home-sub[data-dir="up"] { color: var(--mint-ink); }
+.home-sub[data-dir="down"] { color: var(--danger); }
+/* groups of tiles */
+.home-groups { display: grid; gap: 14px; }
+.home-group { display: grid; gap: 8px; }
+.home-group-title { display: flex; align-items: baseline; gap: 8px; margin: 2px 4px 0; font-size: .95rem; font-weight: 700; }
+.home-group-title span:empty { display: none; }
+/* list cards */
+.home-list .panel-head { align-items: center; }
+.home-list .panel-head > div { flex: 1; min-width: 0; }
+.home-more { margin-inline-start: auto; }
+.home-row-side { flex: none; font-weight: 750; font-variant-numeric: tabular-nums; }
+.home-track { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.home-track i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.home-make-main { min-width: 0; flex: 1; }
+.home-make-list { display: grid; }
+.home-make-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); }
+.home-make-row:first-child { border-top: 0; }
+.home-make-main strong, .home-make-main span { display: block; }
+.home-make-main span { color: var(--muted); font-size: .78rem; }
+.home-make-need { flex: none; padding: 4px 10px; border-radius: 99px; background: var(--amber); color: var(--amber-ink); font-size: .8rem; font-weight: 750; }
+.home-make-empty { padding: 14px; color: var(--muted); font-size: .88rem; }
+.home-make .text-button { justify-self: start; margin: 2px 8px 6px; }
+@media (max-width: 349px) { .home-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Side menu (drawer) ---------- */
+.drawer { position: fixed; inset: 0; z-index: 20; visibility: hidden; pointer-events: none; }
+.drawer.open { visibility: visible; pointer-events: auto; }
+.drawer-backdrop { position: absolute; inset: 0; background: #0a0a1a99; }
+.drawer-panel { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; flex-direction: column; width: min(84vw, 340px); background: var(--surface); color: var(--ink); border-inline-end: 1px solid var(--line); box-shadow: 8px 0 30px #0003; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 14px; border-bottom: 1px solid var(--line); }
+.drawer-head > div { flex: 1; min-width: 0; }
+.drawer-head strong, .drawer-head span:not(.brand-mark) { display: block; }
+.drawer-head div span { color: var(--muted); font-size: .77rem; }
+.drawer-head .icon-button { color: var(--ink); }
+.drawer-list { flex: 1; overflow-y: auto; padding: 8px; display: grid; align-content: start; gap: 2px; overscroll-behavior: contain; }
+.drawer-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font-size: .95rem; font-weight: 650; text-align: left; }
+.drawer-item .icon { width: 21px; height: 21px; color: var(--muted); }
+.drawer-item small { margin-inline-start: auto; color: var(--muted); font-size: .72rem; font-weight: 600; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-item[aria-current="page"] { background: var(--accent-tint); color: var(--accent-ink); }
+.drawer-item[aria-current="page"] .icon { color: var(--accent-ink); }
+.drawer-sep { height: 1px; margin: 6px 4px; background: var(--line); }
+
+/* ---------- Round Home button (every screen except Home) ---------- */
+.home-fab { position: fixed; z-index: 2; inset-inline-end: max(16px, calc((100vw - var(--app-width)) / 2 + 16px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px #201a4a40, 0 1px 3px #201a4a30; }
+.home-fab .icon { width: 26px; height: 26px; }
+
+/* Drawer: "More" accordion (rows animate with grid-template-rows; the chevron turns with transform) */
+.drawer-more .icon:last-child { margin-inline-start: auto; }
+.drawer-more[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
+.drawer-more.has-current { color: var(--accent-ink); }
+.drawer-more-body { display: grid; grid-template-rows: 0fr; }
+.drawer-more-body.open { grid-template-rows: 1fr; }
+.drawer-more-inner { overflow: hidden; min-height: 0; padding-inline-start: 10px; }
+.drawer-more-body:not(.open) .drawer-more-inner { visibility: hidden; }
+.drawer-heading { padding: 10px 12px 2px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+
+/* No totals strip any more: start content closer to the title (Home keeps its normal gap). */
+.page-head { margin-bottom: 10px; }
+.main { padding-top: 12px; }
+
+/* Lift by the height of the sticky bottom bar (--sticky-bar-h, set in app.js). The gap above the bar is the button's normal 16px margin. */
+.home-fab { translate: 0 calc(-1 * var(--sticky-bar-h, 0px)); }
+.toast { translate: 0 calc(-1 * var(--sticky-bar-h, 0px)); }
+
+/* ---------- Bottom bar: Home, Stock, New bill, Parties (bottomnav.js). The round Home button is no longer needed. ---------- */
+.home-fab { display: none !important; }
+.bottom-nav { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin-inline: auto; width: min(100%, var(--app-width)); height: var(--bnav-h); padding-bottom: env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px #201a4a14; }
+.bottom-nav-item { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 56px; border: 0; background: transparent; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.bottom-nav-item .icon { width: 24px; height: 24px; }
+.bottom-nav-item[aria-current="page"] { color: var(--accent-ink); }
+.bottom-nav-item[aria-current="page"] .icon { background: var(--accent-tint); border-radius: 12px; box-sizing: content-box; padding: 3px 14px; }
+html.typing { --bnav-h: 0px; }
+html.typing .bottom-nav { display: none; }
+.toast { translate: none; }
+/* "+ Add" on each Stock list card */
+.group-add { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--accent-ink); font-weight: 700; font-size: .8rem; }
+.group-add .icon { width: 16px; height: 16px; }
+
+/* Outstanding: Call / Remind under each shop; Receive payment: bill choices tucked away */
+.party-card { flex-wrap: wrap; }
+.party-contact { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+a.button { text-decoration: none; }
+.pay-more { display: grid; gap: 8px; }
+.pay-more[hidden] { display: none; }
+.pay-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); text-align: left; }
+.pay-switch-text { display: grid; min-width: 0; }
+.pay-switch-track { position: relative; flex: none; width: 48px; height: 28px; border-radius: 14px; background: var(--line); box-shadow: inset 0 0 0 2px var(--outline); transition: background-color 200ms, box-shadow 200ms; }
+.pay-switch-track::after { content: ""; position: absolute; top: 5px; left: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--outline); transition: transform 200ms, background-color 200ms; }
+.pay-switch[aria-checked="true"] .pay-switch-track { background: var(--accent); box-shadow: none; }
+.pay-switch[aria-checked="true"] .pay-switch-track::after { transform: translateX(20px); background: var(--on-accent); }
+.dispatch-form { display: grid; gap: 10px; margin-top: 8px; }
+.month-pick { width: 100%; min-height: 48px; font-size: 1rem; }
+
+/* ---------- TRIAL: expandable floating button (fabnav.js) instead of the bottom bar ---------- */
+html.fabnav { --bnav-h: 0px; --nav-space: calc(88px + env(safe-area-inset-bottom, 0px)); }
+html.fabnav .toast { translate: 0 calc(-1 * var(--sticky-bar-h, 0px)); }
+.fab-shade { position: fixed; inset: 0; z-index: 6; background: #0a0a1ab3; }
+.fab-shade[hidden], .fab-list[hidden] { display: none; }
+.fab-nav { position: fixed; z-index: 7; inset-inline-end: max(16px, calc((100vw - var(--app-width)) / 2 + 16px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: end; gap: 12px; translate: 0 calc(-1 * var(--sticky-bar-h, 0px)); transition: translate 200ms; pointer-events: none; }
+.fab-nav button { pointer-events: auto; }
+html.typing .fab-nav { display: none; }
+.fab-list { display: grid; justify-items: end; gap: 10px; animation: fab-up 180ms ease-out; }
+.fab-item { display: flex; align-items: center; gap: 12px; padding: 0 4px 0 0; border: 0; background: transparent; color: #fff; }
+.fab-label { font-size: .98rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #1d1b2ee6; }
+.fab-round { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px #0004; }
+.fab-round .icon { width: 24px; height: 24px; }
+.fab-item[aria-current="page"] .fab-round { background: var(--accent-tint); color: var(--accent-ink); }
+.fab-main { display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 18px #201a4a55; }
+.fab-main .icon { width: 28px; height: 28px; transition: transform 180ms; }
+.fab-nav.open .fab-main .icon { transform: rotate(45deg); }
+@keyframes fab-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fab-list { animation: none; } .fab-nav, .fab-main .icon { transition: none; } }
