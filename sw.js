@@ -3,7 +3,7 @@
  * Update flow: a new version installs quietly in the background and WAITS. The app shows "Update ready. Reload"
  * (main.js); tapping it sends 'skip-waiting', the new worker takes over and the page reloads once.
  * If any file cannot be downloaded, the install fails as a whole and the old version keeps working. */
-var CACHE = "shirt-inv-v60";
+var CACHE = "shirt-inv-v61";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "css/styles.css", "css/motion.css", "css/features.css", "css/billing.css", "css/reports.css", "css/home.css", "css/settings.css", "js/view-settings.js",
   "js/view-home.js", "js/drawer.js", "js/fabnav.js", "js/backnav.js",
