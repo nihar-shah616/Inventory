@@ -116,6 +116,79 @@
     });
   }
 
+  /* ---------- State picker: type 2 letters (name or short code such as GJ, MH) or tap the arrow ---------- */
+  const SHORT = {
+    'Jammu and Kashmir': 'jk', 'Himachal Pradesh': 'hp', 'Punjab': 'pb', 'Chandigarh': 'ch', 'Uttarakhand': 'uk', 'Haryana': 'hr', 'Delhi': 'dl',
+    'Rajasthan': 'rj', 'Uttar Pradesh': 'up', 'Bihar': 'br', 'Sikkim': 'sk', 'Arunachal Pradesh': 'ar', 'Nagaland': 'nl', 'Manipur': 'mn',
+    'Mizoram': 'mz', 'Tripura': 'tr', 'Meghalaya': 'ml', 'Assam': 'as', 'West Bengal': 'wb', 'Jharkhand': 'jh', 'Odisha': 'od',
+    'Chhattisgarh': 'cg', 'Madhya Pradesh': 'mp', 'Gujarat': 'gj', 'Dadra and Nagar Haveli and Daman and Diu': 'dd', 'Maharashtra': 'mh',
+    'Karnataka': 'ka', 'Goa': 'ga', 'Lakshadweep': 'ld', 'Kerala': 'kl', 'Tamil Nadu': 'tn', 'Puducherry': 'py',
+    'Andaman and Nicobar Islands': 'an', 'Telangana': 'ts', 'Andhra Pradesh': 'ap', 'Ladakh': 'la'
+  };
+  const stateNames = () => Object.values(App.billing.STATES).sort();
+  const letters = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const byCode = k => stateNames().filter(n => SHORT[n] === k);
+  const byStart = k => stateNames().filter(n => letters(n).startsWith(k));
+  const byWord = k => stateNames().filter(n => n.toLowerCase().split(' ').some(w => w !== 'and' && w.startsWith(k)));
+  const stateMatches = q => { const k = letters(q); return k ? [...new Set([...byCode(k), ...byStart(k), ...byWord(k)])] : stateNames(); };
+
+  /** Full state name for what was typed; '' for an empty box; null when it is not clear which state is meant. */
+  App.stateName = q => {
+    const t = String(q || '').trim();
+    if (!t) return '';
+    if (/^\d{2}$/.test(t)) return App.billing.STATES[t] || null;
+    const k = letters(t);
+    if (!k) return null;
+    const exact = stateNames().find(n => letters(n) === k);
+    if (exact) return exact;
+    let found = [...new Set([...byCode(k), ...byStart(k)])];
+    if (!found.length) found = byWord(k);
+    return found.length === 1 ? found[0] : null;
+  };
+
+  /** Turns a text box that is already on the form into the state picker. */
+  App.stateField = box => {
+    const wrap = node('div', 'state-pick'), row = node('div', 'state-row'), list = node('div', 'state-list');
+    const arrow = node('button', 'state-arrow uxm-target'); arrow.type = 'button'; arrow.append(App.icon('chevron'));
+    arrow.setAttribute('aria-label', 'Show all states');
+    const hint = node('small', 'error', 'Pick the state from the list.'); hint.hidden = true;
+    list.setAttribute('role', 'listbox'); list.hidden = true;
+    box.autocomplete = 'off'; box.placeholder = 'e.g. GJ or Guj';
+    box.replaceWith(wrap); row.append(box, arrow); wrap.append(row, list, hint);
+
+    let found = [], at = -1;
+    const close = () => { list.hidden = true; at = -1; };
+    const pick = name => { box.value = name; hint.hidden = true; close(); box.dispatchEvent(new Event('change', { bubbles: true })); };
+    const mark = () => [...list.children].forEach((o, i) => { o.classList.toggle('active', i === at); if (i === at) o.scrollIntoView({ block: 'nearest' }); });
+    const show = names => {
+      found = names; at = -1;
+      list.replaceChildren(...names.map(n => {
+        const o = node('button', 'state-option', n); o.type = 'button'; o.setAttribute('role', 'option');
+        o.addEventListener('click', () => pick(n));
+        return o;
+      }));
+      list.hidden = !names.length;
+    };
+    list.addEventListener('mousedown', e => e.preventDefault());   // keep the cursor where it is while choosing
+    arrow.addEventListener('click', () => (list.hidden ? show(stateNames()) : close()));
+    box.addEventListener('input', () => { hint.hidden = true; if (box.value.trim()) show(stateMatches(box.value)); else close(); });
+    wrap.addEventListener('keydown', e => {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') at = Math.max(0, Math.min(found.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)));
+      else if (e.key === 'Enter' && (at >= 0 || found.length)) { e.preventDefault(); e.stopPropagation(); pick(found[Math.max(0, at)]); return; }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      else return;
+      e.preventDefault(); mark();
+    });
+    wrap.addEventListener('focusout', e => {
+      if (wrap.contains(e.relatedTarget)) return;
+      close();
+      const name = App.stateName(box.value);
+      hint.hidden = name !== null;
+      if (name !== null && name !== box.value) pick(name);
+    });
+  };
+
   function editor(existing) {
     const isNew = !existing;
     const form = node('div', 'customer-form');
@@ -134,7 +207,7 @@
     };
     const nameIn = input('c-name', { value: existing ? existing.name : '', placeholder: 'e.g. Sharma Kids Shop', maxLength: 80 });
     const contactIn = input('c-contact', { value: existing ? existing.contact || '' : '', placeholder: 'Person you deal with', maxLength: 60 });
-    const stateIn = input('c-state', { value: existing ? existing.state || '' : '', placeholder: 'Taken from the GSTIN if empty', maxLength: 40 });
+    const stateIn = input('c-state', { value: existing ? existing.state || '' : '', maxLength: 40 });
     const creditIn = input('c-credit', { value: existing && existing.credit ? existing.credit : '', placeholder: 'e.g. 30', inputMode: 'numeric', maxLength: 3 });
     const discIn = input('c-disc', { value: existing && existing.disc ? existing.disc : '', placeholder: 'e.g. 5', inputMode: 'decimal', maxLength: 5 });
     const phoneIn = input('c-phone', { value: existing ? existing.phone || '' : '', placeholder: 'e.g. 98765 43210', inputMode: 'tel', maxLength: 20 });
@@ -156,10 +229,11 @@
       f('GSTIN · optional', 'The shop\'s 15-character GST number. It is printed on the bill.', gstIn),
       f('Address', 'Shown on the shop\'s bills.', addrIn),
       (() => { const p = node('div', 'pair'); p.append(f('City / area', '', areaIn), f('Pincode', '', pinIn)); return p; })(),
-      f('State · optional', 'Decides CGST + SGST or IGST on the bill.', stateIn),
+      f('State · optional', 'Decides CGST + SGST or IGST on the bill. If empty, it is taken from the GSTIN.', stateIn),
       (() => { const p = node('div', 'pair'); p.append(f('Credit days', '', creditIn), f('Usual discount %', '', discIn)); return p; })(),
       f('Balance owed (₹)', 'Opening balance: money this shop owed before using the app. Bills and payments change it.', balIn)
     );
+    App.stateField(stateIn);
     const msg = node('p', 'error'); msg.hidden = true; msg.setAttribute('role', 'alert');
     form.append(msg);
     const setMsg = t => { msg.textContent = t; msg.hidden = !t; };
@@ -180,6 +254,8 @@
       if (phone && !/^[0-9+() -]{6,20}$/.test(phone)) return { error: 'The phone number should only have digits, spaces, + or brackets.' };
       const gst = normalise(gstIn.value).toUpperCase();
       if (gst && !/^[0-9A-Z]{15}$/.test(gst)) return { error: 'A GST number has 15 letters and numbers. Check it, or leave it empty.' };
+      const state = App.stateName(stateIn.value);
+      if (state === null) return { error: 'Pick the state from the list, or leave it empty.' };
       const address = addrIn.value.split(/\r?\n/).map(normalise).filter(Boolean).join('\n');
       const area = normalise(areaIn.value);
       const pincode = pinIn.value.trim();
@@ -197,7 +273,7 @@
       const disc = discRaw ? Number(discRaw) : null;
       if (discRaw && !(disc >= 0 && disc <= 100)) return { error: 'Usual discount must be from 0 to 100.' };
       return { value: { id: existing ? existing.id : newId(), name, contact: normalise(contactIn.value), phone, gst, address, area, pincode,
-        state: normalise(stateIn.value), credit, disc, rates: existing && existing.rates ? existing.rates : '', balance } };
+        state, credit, disc, rates: existing && existing.rates ? existing.rates : '', balance } };
     };
 
     const actions = [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'save', kind: 'primary' }];

@@ -185,7 +185,9 @@
           st.addEventListener('click', () => { sParty = p.partyId; open(p.partyId); });
           const cancel = button('button secondary danger uxm-target', 'Cancel payment');
           cancel.addEventListener('click', () => voidDialog(p.number));
-          acts.append(st, cancel);
+          const receipt = button('button secondary uxm-target pay-receipt', 'Send receipt on WhatsApp', 'share');
+          receipt.addEventListener('click', () => sendReceipt(p));
+          acts.append(receipt, st, cancel);
           panel.append(acts);
           wrap.append(panel);
           row.setAttribute('aria-expanded', 'true');
@@ -361,6 +363,17 @@
     if (!p) pBtn.focus(); else if (!pay.amount) amt.focus();
   }
 
+  /** WhatsApp receipt for a saved payment: used right after saving and later from Payments received. */
+  function sendReceipt(p) {
+    const shop = B.settings.get();
+    const c = App.customers.get(p.partyId);
+    let phone = String((c && c.phone) || '').replace(/\D/g, '');
+    if (phone.length === 11 && phone[0] === '0') phone = phone.slice(1);   // 098765... -> 98765...
+    if (phone.length === 10 && shop.countryCode) phone = String(shop.countryCode).replace(/\D/g, '') + phone;
+    const txt = `*${shop.shopName || 'Receipt'}*\nPayment received ${money(p.amount)} (${p.mode}${p.ref ? ' ' + p.ref : ''}) on ${App.prettyDate(new Date(p.date))}.\nReceipt ${p.number}.` + (c && Number(c.balance) > 0 ? `\nBalance due today: ${money(c.balance)}` : '\nThank you.');
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  }
+
   function drawPaid() {
     const p = pay.done;
     const wrap = node('div', 'bill-detail');
@@ -374,14 +387,7 @@
     const st = button('button primary uxm-target', 'View statement', 'receipt'); st.addEventListener('click', () => open(p.partyId));
     const again = button('button secondary uxm-target', 'Another payment', 'plus'); again.addEventListener('click', () => { pay.done = null; pay.partyId = ''; receive(''); });
     const wa = button('button secondary uxm-target span-2', 'Send receipt on WhatsApp', 'share');
-    wa.addEventListener('click', () => {
-      const shop = B.settings.get();
-      let phone = String((c && c.phone) || '').replace(/\D/g, '');
-      if (phone.length === 11 && phone[0] === '0') phone = phone.slice(1);   // 098765... -> 98765...
-      if (phone.length === 10 && shop.countryCode) phone = String(shop.countryCode).replace(/\D/g, '') + phone;
-      const txt = `*${shop.shopName || 'Receipt'}*\nPayment received ${money(p.amount)} (${p.mode}${p.ref ? ' ' + p.ref : ''}) on ${App.prettyDate(new Date(p.date))}.\nReceipt ${p.number}.` + (c && Number(c.balance) > 0 ? `\nBalance due: ${money(c.balance)}` : '\nThank you.');
-      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
-    });
+    wa.addEventListener('click', () => sendReceipt(p));
     acts.append(st, again, wa);
     wrap.append(acts);
     rBody.append(wrap);

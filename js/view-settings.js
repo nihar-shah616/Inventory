@@ -203,6 +203,9 @@
     const gst = field('GSTIN', s.shopGst, (v, inp) => { const u = v.toUpperCase(); const err = B.settings.validate({ shopGst: u });
       if (err) { App.ui.notify(err, 'error'); if (inp) inp.value = B.settings.get().shopGst || ''; return; } save('shopGst')(u); }, { max: 15, placeholder: 'Optional, 15 characters' });
     gst.querySelector('input').style.textTransform = 'uppercase';
+    // The state is saved only when it is a real state name (an unclear half-typed word is not kept).
+    const stateF = field('State', s.shopState, v => { const name = App.stateName(v); if (name !== null) save('shopState')(name); }, { max: 40 });
+    App.stateField(stateF.querySelector('input'));
 
     body.append(
       section('box', 'Your shop', 'The name and contact printed at the top of every bill.',
@@ -211,7 +214,7 @@
         field('Email · optional', s.shopEmail, save('shopEmail'), { type: 'email', inputmode: 'email', max: 80 })),
       section('user', 'Address and tax', 'GSTIN is optional. The state decides CGST and SGST or IGST.',
         field('Address', s.shopAddress, save('shopAddress'), { multi: true, rows: 3, max: 200, placeholder: 'Shop number, street, city, pincode' }),
-        pair(gst, field('State', s.shopState, save('shopState'), { max: 40, placeholder: 'From GSTIN if empty' }))),
+        pair(gst, stateF)),
       section('receipt', 'Bank and bill footer', 'Printed at the bottom of invoices.',
         field('Bank details · optional', s.shopBank, save('shopBank'), { multi: true, rows: 2, max: 200, placeholder: 'Bank, account number, IFSC' }),
         field('Terms · optional', s.shopTerms, save('shopTerms'), { multi: true, rows: 3, max: 400, placeholder: 'e.g. Goods once sold will not be taken back.' }))
@@ -314,6 +317,23 @@
     drawSample();
     const note = node('p', 'biz-note', 'This keeps your current bill on the phone for reference. The app prints bills in its own layout. Send this copy to whoever sets up the app to match your style.');
     body.append(section('receipt', 'Your bill style', 'Different shops use different bills. Save yours here.', sampleBox, note));
+
+    /* Save button: saves every typed box again, checks GSTIN and state, and says so. */
+    const keys = ['shopName', 'shopPhone', 'shopEmail', 'shopAddress', 'shopGst', 'shopState', 'shopBank', 'shopTerms'];
+    const boxes = [...body.querySelectorAll('.st-field input, .st-field textarea')];   // same order as keys
+    const done = button('button primary uxm-target biz-save', 'Save', 'check');
+    done.addEventListener('click', () => {
+      const patch = {};
+      keys.forEach((k, i) => { patch[k] = boxes[i].value.trim(); });
+      patch.shopGst = patch.shopGst.toUpperCase();
+      const state = App.stateName(patch.shopState);
+      const err = B.settings.validate(patch) || (state === null ? 'Pick the state from the list, or leave it empty.' : '');
+      if (err) { App.ui.notify(err, 'error'); return; }
+      patch.shopState = state;
+      if (!B.settings.set(patch)) { App.ui.notify('Could not save. Phone storage may be full.', 'error'); return; }
+      say('Business details saved.');
+    });
+    body.append(done);
     return body;
   }
 
@@ -323,10 +343,10 @@
     title: 'Business details', description: 'Your shop name, address, GST, bank details and logo. Printed on every bill.',
     mount(el) {
       bizCard = node('div', 'biz-wrap');
-      bizCard.append(node('p', 'biz-intro', 'Fill this in first. It saves as you type and is printed on every bill, challan and PDF.'), businessForm());
+      bizCard.append(node('p', 'biz-intro', 'Fill this in first, then tap Save at the bottom. It is printed on every bill, challan and PDF.'), businessForm());
       el.append(bizCard);
     },
-    show() { if (bizCard) bizCard.replaceChildren(node('p', 'biz-intro', 'Fill this in first. It saves as you type and is printed on every bill, challan and PDF.'), businessForm()); }
+    show() { if (bizCard) bizCard.replaceChildren(node('p', 'biz-intro', 'Fill this in first, then tap Save at the bottom. It is printed on every bill, challan and PDF.'), businessForm()); }
   });
 
   /** Logo / UPI QR: a JPEG on a white background whose data URL is at most 35,000 characters, so it always syncs to the
