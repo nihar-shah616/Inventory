@@ -85,3 +85,16 @@
 .design-form .suggestions { max-height: min(40vh, 220px); overflow-y: auto; }
 .colour-chip { display: inline-flex; align-items: center; gap: 8px; }
 .colour-chip img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; background: #fff; flex: none; }
+
+/* State picker (party editor and Business details) */
+.state-pick { display: grid; gap: 6px; min-width: 0; }
+.state-row { display: flex; gap: 6px; }
+.state-row input { flex: 1; min-width: 0; }
+.state-arrow { flex: none; display: grid; place-items: center; width: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--s1); color: inherit; box-shadow: inset 0 0 0 1px var(--outline); }
+.state-arrow .icon { width: 20px; height: 20px; }
+.state-list { display: grid; max-height: 224px; overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--outline); }
+.state-list[hidden] { display: none; }
+.state-option { min-height: 44px; padding: 8px 14px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.state-option:hover, .state-option.active { background: var(--pc); color: var(--on-pc); }
+.biz-save { width: 100%; }
+.pay-detail-acts .pay-receipt { grid-column: 1 / -1; }
